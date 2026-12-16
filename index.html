@@ -156,8 +156,10 @@ input:focus-visible{
 
 #message{
   min-height:24px;
-  color:#ffc2d1;
-  text-align:center
+  color:#ffe08a;
+  font-weight:600;
+  text-align:center;
+  margin-top:12px
 }
 @media(max-width:360px){.app{padding:15px}.actions{grid-template-columns:1fr}}
 </style>
@@ -207,7 +209,6 @@ input:focus-visible{
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-/* ضع بيانات مشروع Firebase هنا بعد إنشائه. */
 const firebaseConfig = {
   apiKey: "AIzaSyAcP-QdccTCux1FflmdUrt08KqvmE05FgY",
   authDomain: "tic-tac-69506.firebaseapp.com",
@@ -230,7 +231,9 @@ function readyConfig(){
 async function connect(){
   if(!readyConfig()) throw new Error("لسه بيانات Firebase مش متضافة. افتح ملف README واتبع الخطوات.");
   if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  await firebase.auth().signInAnonymously();
+  if(!firebase.auth().currentUser){
+    await firebase.auth().signInAnonymously();
+  }
   uid = firebase.auth().currentUser.uid;
   db = firebase.database();
 }
@@ -265,11 +268,21 @@ async function joinRoom(){
   if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) throw new Error("اكتب كود صحيح من 6 حروف أو أرقام.");
   await connect();
   const ref=db.ref("rooms/"+code);
-  const result=await ref.transaction(room=>{
-    if(!room || room.status!=="waiting" || room.players.O) return;
-    room.players.O=uid; room.status="playing"; return room;
-  });
-  if(!result.committed) throw new Error("الغرفة غير موجودة أو اكتمل عدد اللاعبين فيها.");
+  const dummy=()=>{};
+  ref.on("value",dummy);
+  try{
+    const snap=await ref.once("value");
+    if(!snap.exists()) throw new Error("الغرفة غير موجودة، تأكد من الكود.");
+    const result=await ref.transaction(room=>{
+      if(!room || room.status!=="waiting" || room.players?.O) return;
+      room.players.O=uid;
+      room.status="playing";
+      return room;
+    });
+    if(!result.committed) throw new Error("الغرفة غير موجودة أو اكتمل عدد اللاعبين فيها.");
+  }finally{
+    ref.off("value",dummy);
+  }
   await enterRoom(code,"O");
 }
 function winner(board){
