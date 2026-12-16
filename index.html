@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#0f172a">
 <title>XO أونلاين</title>
 <style>
 :root{
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-  color:#fff7fa;
-  background:#2b1725
+  color:#f8fafc;
+  background:#0f172a
 }
 
 *{box-sizing:border-box}
@@ -20,34 +20,36 @@ body{
   display:grid;
   place-items:center;
   padding:18px;
-  background:#2b1725
+  background:radial-gradient(circle at top,#1e293b 0%,#0f172a 70%)
 }
 
 .app{
   width:min(100%,460px);
-  background:#6d304f;
-  border:1px solid #a85d7c;
+  background:#1e293b;
+  border:1px solid #334155;
   border-radius:24px;
   padding:22px;
-  box-shadow:0 18px 55px #0006
+  box-shadow:0 20px 50px #02061799
 }
 
 h1{
   text-align:center;
   margin:0 0 6px;
   font-size:2rem;
-  color:#ffe0eb
+  color:#f8fafc;
+  letter-spacing:.5px
 }
 
 .sub{
   text-align:center;
-  color:#f5c4d6;
-  margin:0 0 22px
+  color:#94a3b8;
+  margin:0 0 22px;
+  font-size:.98rem
 }
 
 .panel{
-  background:#874563;
-  border:1px solid #b87996;
+  background:#263349;
+  border:1px solid #3b4c68;
   border-radius:16px;
   padding:16px;
   margin:12px 0
@@ -56,7 +58,7 @@ h1{
 label{
   display:block;
   margin:8px 0;
-  color:#ffe0eb;
+  color:#e2e8f0;
   font-size:.95rem
 }
 
@@ -64,10 +66,22 @@ input{
   width:100%;
   padding:13px;
   border-radius:12px;
-  border:1px solid #c58ba4;
-  background:#49263b;
-  color:#fff7fa;
-  font-size:1rem
+  border:1px solid #475569;
+  background:#0f172a;
+  color:#f8fafc;
+  font-size:1rem;
+  text-align:center;
+  letter-spacing:2px;
+  transition:border-color .2s
+}
+
+input::placeholder{
+  color:#64748b;
+  letter-spacing:0
+}
+
+input:focus{
+  border-color:#2dd4bf
 }
 
 button{
@@ -77,8 +91,17 @@ button{
   font-size:1rem;
   font-weight:700;
   cursor:pointer;
-  background:#f2b6ca;
-  color:#54253d
+  background:#2dd4bf;
+  color:#042f2e;
+  transition:background .18s,transform .1s,opacity .18s
+}
+
+button:hover:not(:disabled){
+  background:#5eead4
+}
+
+button:active:not(:disabled){
+  transform:scale(.98)
 }
 
 button:disabled{
@@ -93,8 +116,13 @@ button:disabled{
 }
 
 .secondary{
-  background:#b77a96;
-  color:white
+  background:#334155;
+  color:#f1f5f9;
+  border:1px solid #475569
+}
+
+.secondary:hover:not(:disabled){
+  background:#475569
 }
 
 .full{
@@ -105,38 +133,66 @@ button:disabled{
 .status{
   text-align:center;
   min-height:28px;
-  color:#ffd6e5;
+  color:#e2e8f0;
   font-weight:650;
+  font-size:1.05rem;
   margin:12px 0
 }
 
 .board{
   display:grid;
   grid-template-columns:repeat(3,1fr);
-  gap:9px;
+  gap:10px;
   direction:ltr;
   margin:16px 0
 }
 
 .cell{
   aspect-ratio:1;
-  background:#f5d5e1;
-  color:#71344f;
+  background:#131c2e;
+  color:#f8fafc;
   font-size:clamp(2.7rem,15vw,4.2rem);
   padding:0;
-  border:1px solid #e9a9c1
+  border:1.5px solid #334155;
+  border-radius:16px
+}
+
+.cell:hover:not(:disabled){
+  background:#1b2840;
+  border-color:#2dd4bf88
+}
+
+.cell:disabled{
+  opacity:1;
+  cursor:default
+}
+
+.cell:not([data-mark]):disabled{
+  opacity:.65
+}
+
+.cell[data-mark="X"]{
+  color:#fb7185;
+  background:#281a28;
+  border-color:#fb718566
+}
+
+.cell[data-mark="O"]{
+  color:#38bdf8;
+  background:#13273b;
+  border-color:#38bdf866
 }
 
 .cell:focus-visible,
 button:focus-visible,
 input:focus-visible{
-  outline:3px solid #f9d98b;
+  outline:3px solid #fbbf24;
   outline-offset:2px
 }
 
 .small{
   font-size:.88rem;
-  color:#e9bfd0;
+  color:#94a3b8;
   text-align:center;
   line-height:1.6
 }
@@ -146,17 +202,18 @@ input:focus-visible{
 }
 
 .roomcode{
-  font-size:1.7rem;
-  letter-spacing:5px;
+  font-size:1.75rem;
+  letter-spacing:6px;
   text-align:center;
   direction:ltr;
   font-weight:800;
-  color:#f9d98b
+  color:#fbbf24;
+  margin:4px 0
 }
 
 #message{
   min-height:24px;
-  color:#ffe08a;
+  color:#fda4af;
   font-weight:600;
   text-align:center;
   margin-top:12px
@@ -167,10 +224,11 @@ input:focus-visible{
 <body>
 <main class="app">
   <h1>❌ XO أونلاين ⭕</h1>
+  <p class="sub">العب مع رورو</p>
 
   <section id="setup">
     <div class="panel">
-      <p style="margin-top:0">ابدأ جيم جديد:</p>
+      <p style="margin-top:0;color:#e2e8f0">ابدأ جيم جديد:</p>
       <button id="create" class="full">إنشاء جيم جديد</button>
     </div>
     <div class="panel">
@@ -291,7 +349,13 @@ function winner(board){
 function render(room){
   if(!room){showError("الغرفة لم تعد موجودة.");return;}
   const board=room.board||Array(9).fill("");
-  document.querySelectorAll(".cell").forEach((b,i)=>{b.textContent=board[i]||"";b.disabled=!!board[i]||room.status!=="playing"||room.turn!==myMark||busy;});
+  document.querySelectorAll(".cell").forEach((b,i)=>{
+    const val=board[i]||"";
+    b.textContent=val;
+    if(val) b.dataset.mark=val;
+    else b.removeAttribute("data-mark");
+    b.disabled=!!val||room.status!=="playing"||room.turn!==myMark||busy;
+  });
   $("players").textContent=room.players?.O ? "اللاعبان متصلان" : "مستنيين صاحبك يدخل...";
   const result=winner(board);
   if(result==="draw") $("status").textContent="تعادل! 🤝";
