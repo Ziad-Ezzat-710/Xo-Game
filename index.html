@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>XO أونلاين</title>
+<style>
+:root{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:#fff7fa;
+  background:#2b1725
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  background:#2b1725
+}
+
+.app{
+  width:min(100%,460px);
+  background:#6d304f;
+  border:1px solid #a85d7c;
+  border-radius:24px;
+  padding:22px;
+  box-shadow:0 18px 55px #0006
+}
+
+h1{
+  text-align:center;
+  margin:0 0 6px;
+  font-size:2rem;
+  color:#ffe0eb
+}
+
+.sub{
+  text-align:center;
+  color:#f5c4d6;
+  margin:0 0 22px
+}
+
+.panel{
+  background:#874563;
+  border:1px solid #b87996;
+  border-radius:16px;
+  padding:16px;
+  margin:12px 0
+}
+
+label{
+  display:block;
+  margin:8px 0;
+  color:#ffe0eb;
+  font-size:.95rem
+}
+
+input{
+  width:100%;
+  padding:13px;
+  border-radius:12px;
+  border:1px solid #c58ba4;
+  background:#49263b;
+  color:#fff7fa;
+  font-size:1rem
+}
+
+button{
+  border:0;
+  border-radius:12px;
+  padding:13px 16px;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+  background:#f2b6ca;
+  color:#54253d
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed
+}
+
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px
+}
+
+.secondary{
+  background:#b77a96;
+  color:white
+}
+
+.full{
+  width:100%;
+  margin-top:10px
+}
+
+.status{
+  text-align:center;
+  min-height:28px;
+  color:#ffd6e5;
+  font-weight:650;
+  margin:12px 0
+}
+
+.board{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  direction:ltr;
+  margin:16px 0
+}
+
+.cell{
+  aspect-ratio:1;
+  background:#f5d5e1;
+  color:#71344f;
+  font-size:clamp(2.7rem,15vw,4.2rem);
+  padding:0;
+  border:1px solid #e9a9c1
+}
+
+.cell:focus-visible,
+button:focus-visible,
+input:focus-visible{
+  outline:3px solid #f9d98b;
+  outline-offset:2px
+}
+
+.small{
+  font-size:.88rem;
+  color:#e9bfd0;
+  text-align:center;
+  line-height:1.6
+}
+
+.hidden{
+  display:none!important
+}
+
+.roomcode{
+  font-size:1.7rem;
+  letter-spacing:5px;
+  text-align:center;
+  direction:ltr;
+  font-weight:800;
+  color:#f9d98b
+}
+
+#message{
+  min-height:24px;
+  color:#ffc2d1;
+  text-align:center
+}
+@media(max-width:360px){.app{padding:15px}.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="app">
+  <h1>❌ XO أونلاين ⭕</h1>
+  <p class="sub">العب مع رورو</p>
+
+  <section id="setup">
+    <div class="panel">
+      <p style="margin-top:0">ابدأ جيم جديد:</p>
+      <button id="create" class="full">إنشاء جيم جديد</button>
+    </div>
+    <div class="panel">
+      <label for="roomInput">أو اكتب كود الجيم:</label>
+      <input id="roomInput" maxlength="6" placeholder="مثال: A7K2Q9" autocomplete="off" dir="ltr">
+      <button id="join" class="full secondary">انضم للغرفة</button>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="panel">
+      <div class="small">كود الغرفة — ابعته لصاحبك</div>
+      <div id="roomCode" class="roomcode"></div>
+      <div class="small" id="players"></div>
+    </div>
+    <div id="status" class="status" aria-live="polite">جاري الاتصال...</div>
+    <div class="board" id="board" aria-label="لوحة اللعب">
+      <button class="cell" data-i="0" aria-label="خانة 1"></button>
+      <button class="cell" data-i="1" aria-label="خانة 2"></button>
+      <button class="cell" data-i="2" aria-label="خانة 3"></button>
+      <button class="cell" data-i="3" aria-label="خانة 4"></button>
+      <button class="cell" data-i="4" aria-label="خانة 5"></button>
+      <button class="cell" data-i="5" aria-label="خانة 6"></button>
+      <button class="cell" data-i="6" aria-label="خانة 7"></button>
+      <button class="cell" data-i="7" aria-label="خانة 8"></button>
+      <button class="cell" data-i="8" aria-label="خانة 9"></button>
+    </div>
+    <button id="rematch" class="full hidden">العبوا مرة تانية</button>
+    <button id="leave" class="full secondary">الخروج من الجيم</button>
+  </section>
+  <p id="message" role="status"></p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ضع بيانات مشروع Firebase هنا بعد إنشائه. */
+const firebaseConfig = {
+  apiKey: "AIzaSyAcP-QdccTCux1FflmdUrt08KqvmE05FgY",
+  authDomain: "tic-tac-69506.firebaseapp.com",
+  databaseURL: "https://tic-tac-69506-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "tic-tac-69506",
+  storageBucket: "tic-tac-69506.firebasestorage.app",
+  messagingSenderId: "203866484295",
+  appId: "1:203866484295:web:f39f2c4f71e1096e5b0b62",
+  measurementId: "G-T525GB5HT3"
+};
+
+const $ = id => document.getElementById(id);
+let db, uid, roomRef, roomCode = "", myMark = "", unsubscribe = null, busy = false;
+const winLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function showError(msg){ $("message").textContent = msg; }
+function readyConfig(){
+  return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("ضع_") &&
+    firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("ضع_");
+}
+async function connect(){
+  if(!readyConfig()) throw new Error("لسه بيانات Firebase مش متضافة. افتح ملف README واتبع الخطوات.");
+  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  await firebase.auth().signInAnonymously();
+  uid = firebase.auth().currentUser.uid;
+  db = firebase.database();
+}
+function randomCode(){
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s=""; for(let i=0;i<6;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+async function enterRoom(code, mark){
+  roomCode=code; myMark=mark; roomRef=db.ref("rooms/"+code);
+  $("setup").classList.add("hidden"); $("game").classList.remove("hidden");
+  $("roomCode").textContent=code; showError("");
+  if(unsubscribe) roomRef.off("value",unsubscribe);
+  unsubscribe = snap => render(snap.val());
+  roomRef.on("value",unsubscribe,err=>showError("تعذر قراءة الغرفة: "+err.message));
+}
+async function createRoom(){
+  await connect();
+  let code, ref, result;
+  for(let tries=0;tries<8;tries++){
+    code=randomCode(); ref=db.ref("rooms/"+code);
+    result=await ref.transaction(current=>{
+      if(current===null) return {board:Array(9).fill(""),turn:"X",status:"waiting",players:{X:uid,O:""},createdAt:Date.now()};
+      return;
+    });
+    if(result.committed){ await enterRoom(code,"X"); return; }
+  }
+  throw new Error("ماقدرناش نبدأ جيم، حاول تاني.");
+}
+async function joinRoom(){
+  const code=$("roomInput").value.trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) throw new Error("اكتب كود صحيح من 6 حروف أو أرقام.");
+  await connect();
+  const ref=db.ref("rooms/"+code);
+  const result=await ref.transaction(room=>{
+    if(!room || room.status!=="waiting" || room.players.O) return;
+    room.players.O=uid; room.status="playing"; return room;
+  });
+  if(!result.committed) throw new Error("الغرفة غير موجودة أو اكتمل عدد اللاعبين فيها.");
+  await enterRoom(code,"O");
+}
+function winner(board){
+  for(const line of winLines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a];}
+  return board.every(Boolean)?"draw":null;
+}
+function render(room){
+  if(!room){showError("الغرفة لم تعد موجودة.");return;}
+  const board=room.board||Array(9).fill("");
+  document.querySelectorAll(".cell").forEach((b,i)=>{b.textContent=board[i]||"";b.disabled=!!board[i]||room.status!=="playing"||room.turn!==myMark||busy;});
+  $("players").textContent=room.players?.O ? "اللاعبان متصلان" : "مستنيين صاحبك يدخل...";
+  const result=winner(board);
+  if(result==="draw") $("status").textContent="تعادل! 🤝";
+  else if(result) $("status").textContent=(result===myMark?"أنت":"صاحبك")+" كسب! 🏆";
+  else if(room.status==="waiting") $("status").textContent="مستنيين اللاعب التاني...";
+  else $("status").textContent=room.turn===myMark?"دورك أنت":"دور صاحبك";
+  $("rematch").classList.toggle("hidden",!result);
+}
+async function play(index){
+  if(busy||!roomRef)return; busy=true;
+  try{
+    await roomRef.transaction(room=>{
+      if(!room||room.status!=="playing"||room.turn!==myMark||room.board[index])return;
+      room.board[index]=myMark;
+      const result=winner(room.board);
+      room.status=result?"finished":"playing";
+      room.turn=myMark==="X"?"O":"X";
+      return room;
+    });
+  }catch(e){showError(e.message);}finally{busy=false;}
+}
+async function rematch(){
+  await roomRef.transaction(room=>{
+    if(!room||!room.players?.X||!room.players?.O)return;
+    room.board=Array(9).fill("");room.turn="X";room.status="playing";return room;
+  });
+}
+function leave(){
+  if(roomRef&&unsubscribe)roomRef.off("value",unsubscribe);
+  roomRef=null;unsubscribe=null;roomCode="";myMark="";
+  $("game").classList.add("hidden");$("setup").classList.remove("hidden");
+  $("roomInput").value="";showError("");
+}
+$("create").addEventListener("click",async()=>{try{showError("جاري إنشاء الغرفة...");await createRoom();}catch(e){showError(e.message);}});
+$("join").addEventListener("click",async()=>{try{showError("جاري الانضمام...");await joinRoom();}catch(e){showError(e.message);}});
+$("board").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)play(Number(b.dataset.i));});
+$("rematch").addEventListener("click",async()=>{try{await rematch();}catch(e){showError(e.message);}});
+$("leave").addEventListener("click",leave);
+</script>
+</body>
+</html>
